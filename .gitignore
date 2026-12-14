@@ -224,3 +224,7 @@ __marimo__/
 
 # Original RAGTruth dataset
 data/raw/
+
+data/candidate_examples.json
+
+data/development_examples.json
