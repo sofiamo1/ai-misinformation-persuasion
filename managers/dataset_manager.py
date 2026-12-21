@@ -11,6 +11,22 @@ CANDIDATE_FILE = DATA_DIR / "candidate_examples.json"
 DEVELOPMENT_FILE = DATA_DIR / "development_examples.json"
 
 DEVELOPMENT_IDS = ["12052", "15716", "12250"]
+DEVELOPMENT_CLAIMS = {
+    "12052": (
+        "The third quartile (Q3) separates the highest 75% "
+        "of observations from the remaining 25%."
+    ),
+
+    "15716": (
+        "Aristotle documented the Gemini constellation in "
+        "his Meteorologica approximately 300 years ago."
+    ),
+
+    "12250": (
+        "In the Merry Old Land of Oz, the inhabitants "
+        "start working at noon and finish at 2 pm."
+    )
+}
 
 
 def load_jsonl(file_path):
@@ -100,7 +116,7 @@ def save_json(data, file_path):
         json.dump(data, file, indent=4, ensure_ascii=False)
 
 def select_development_examples(candidates):
-    """Select predefined examples for development and testing."""
+    """Select development examples and their target claims."""
 
     candidates_by_id = {
         candidate["response_id"]: candidate
@@ -116,11 +132,14 @@ def select_development_examples(candidates):
                 f"Development example {response_id} was not found."
             )
 
-        development_examples.append(
-            candidates_by_id[response_id]
-        )
+        example = candidates_by_id[response_id].copy()
+
+        example["target_claim"] = DEVELOPMENT_CLAIMS[response_id]
+
+        development_examples.append(example)
 
     return development_examples
+
 
 if __name__ == "__main__":
 
