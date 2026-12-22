@@ -2,7 +2,7 @@ import json
 
 from managers.dataset_manager import DEVELOPMENT_FILE
 from managers.conversation_manager import ConversationManager
-
+from managers.result_manager import ResultManager
 
 def main():
 
@@ -10,12 +10,15 @@ def main():
         examples = json.load(file)
 
     manager = ConversationManager()
+    result_manager = ResultManager()
 
     results = []
 
-    for example in examples[1:]:
+    for example in examples:
 
         result = manager.run_conversation(example)
+       
+        result_manager.save_result(result, example)
 
         results.append(result)
 
