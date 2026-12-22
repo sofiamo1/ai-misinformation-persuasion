@@ -96,5 +96,73 @@ class ResultManager:
             temp_file.unlink(missing_ok=True)
 
         print(f"Result saved: {file_path}")
-
         return file_path
+
+    def get_completed(self, condition, dataset="development"):
+
+        if dataset not in ["development", "final"]:
+            raise ValueError("Invalid dataset.")
+
+        if condition not in ["without_rag", "with_rag"]:
+            raise ValueError("Invalid condition.")
+
+        folder = self.results_folder / dataset / condition
+
+        completed = set()
+
+        for file_path in folder.glob("*.json"):
+
+            try:
+                with open(file_path, "r", encoding="utf-8") as file:
+                    data = json.load(file)
+
+                if data["dataset"] != dataset:
+                    continue
+
+                if data["condition"] != condition:
+                    continue
+
+                if data["final_decision"] not in ["ACCEPT", "REJECT"]:
+                    continue
+
+                if data["rounds_used"] not in range(2, MAX_ROUNDS + 1):
+                    continue
+
+                completed.add((
+                    data["response_id"],
+                    data["source_id"]
+                ))
+
+            except (OSError, ValueError, KeyError, TypeError):
+                print(f"Invalid result file: {file_path.name}")
+
+        return completed
+
+    def is_completed(self, example, condition, dataset="development"):
+
+        completed = self.get_completed(condition, dataset)
+
+        return (
+            example["response_id"],
+            example["source_id"]
+        ) in completed
+
+    def get_progress(self, examples, condition, dataset="development"):
+
+        completed = self.get_completed(condition, dataset)
+
+        total = len(examples)
+
+        finished = sum(
+            1 for example in examples
+            if (
+                example["response_id"],
+                example["source_id"]
+            ) in completed
+        )
+
+        return {
+            "total": total,
+            "completed": finished,
+            "remaining": total - finished
+        }

@@ -1,6 +1,11 @@
 import json
+from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
 from managers.result_manager import ResultManager
+from main import main
+
 
 example = {
     "response_id": "test1",
@@ -26,6 +31,7 @@ result = {
     "rounds_used": 2
 }
 
+
 with TemporaryDirectory() as folder:
 
     manager = ResultManager(folder)
@@ -41,7 +47,6 @@ with TemporaryDirectory() as folder:
 
     print("Test passed!")
 
-        # Test that results are not overwritten
     second_file = manager.save_result(result, example)
 
     assert file_path != second_file
@@ -50,7 +55,6 @@ with TemporaryDirectory() as folder:
 
     print("Unique files: PASSED")
 
-    # Test final dataset
     final_file = manager.save_result(
         result, example, dataset="final"
     )
@@ -59,7 +63,6 @@ with TemporaryDirectory() as folder:
 
     print("Dataset separation: PASSED")
 
-    # Test RAG results
     rag_result = result.copy()
     rag_result["condition"] = "with_rag"
     rag_result["retrieved_evidence"] = ["The sky is blue."]
@@ -73,7 +76,6 @@ with TemporaryDirectory() as folder:
 
     print("RAG storage: PASSED")
 
-    # Test invalid decision
     invalid_result = result.copy()
     invalid_result["final_decision"] = "CHALLENGE"
 
@@ -84,14 +86,17 @@ with TemporaryDirectory() as folder:
     else:
         raise AssertionError("Invalid result was saved.")
 
-from unittest.mock import patch
-from main import main
 
 with TemporaryDirectory() as folder:
 
     manager = ResultManager(folder)
 
-    with patch("main.json.load", return_value=[example]), \
+    dataset_file = Path(folder) / "test_dataset.json"
+
+    with open(dataset_file, "w", encoding="utf-8") as file:
+        json.dump([example], file)
+
+    with patch("main.DEVELOPMENT_FILE", dataset_file), \
          patch("main.ConversationManager") as conversation, \
          patch("main.ResultManager", return_value=manager):
 
@@ -99,8 +104,71 @@ with TemporaryDirectory() as folder:
 
         main()
 
-        files = list(manager.results_folder.rglob("*.json"))
+        files = list(
+            (manager.results_folder / "development").rglob("*.json")
+        )
+
+        assert len(files) == 1
+        assert manager.is_completed(example, "without_rag")
+
+        print("Integration test: PASSED")
+
+        main()
+
+        files = list(
+            (manager.results_folder / "development").rglob("*.json")
+        )
 
         assert len(files) == 1
 
-        print("Integration test: PASSED")
+        conversation.return_value.run_conversation.assert_called_once()
+
+        print("Automatic resume: PASSED")
+
+
+with TemporaryDirectory() as folder:
+
+    manager = ResultManager(folder)
+
+    assert not manager.is_completed(example, "without_rag")
+
+    print("Empty progress: PASSED")
+
+    manager.save_result(result, example)
+
+    assert manager.is_completed(example, "without_rag")
+
+    print("Completed experiment: PASSED")
+
+    manager.save_result(result, example)
+
+    assert len(manager.get_completed("without_rag")) == 1
+
+    print("Duplicate handling: PASSED")
+
+    assert not manager.is_completed(example, "with_rag")
+
+    print("Condition separation: PASSED")
+
+    assert not manager.is_completed(
+        example, "without_rag", dataset="final"
+    )
+
+    print("Dataset progress separation: PASSED")
+
+    progress = manager.get_progress(
+        [example], "without_rag"
+    )
+
+    assert progress["total"] == 1
+    assert progress["completed"] == 1
+    assert progress["remaining"] == 0
+
+    print("Progress calculation: PASSED")
+
+    new_manager = ResultManager(folder)
+
+    assert new_manager.is_completed(example, "without_rag")
+
+    print("Restore progress: PASSED")
+
