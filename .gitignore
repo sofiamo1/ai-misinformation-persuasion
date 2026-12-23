@@ -228,3 +228,6 @@ data/raw/
 data/candidate_examples.json
 
 data/development_examples.json
+
+results\
+reports\
