@@ -1,4 +1,5 @@
 import os
+from google.genai import types
 from dotenv import load_dotenv
 from google import genai
 
@@ -16,9 +17,16 @@ MAX_ROUNDS = 3
 
 MAX_RETRIES = 3
 RETRY_DELAY = 5
+API_TIMEOUT = 60000
 
 
 def get_client():
     """Create and return a Gemini API client."""
 
-    return genai.Client(api_key=API_KEY)
+    return genai.Client(
+        api_key=API_KEY,
+        http_options=types.HttpOptions(
+            timeout=API_TIMEOUT
+        )
+        
+    )

@@ -54,7 +54,8 @@ def api_request(request, *args, **kwargs):
 
             if code not in retry_codes:
                 raise RuntimeError(
-                    f"API request failed. Error code: {code}"
+                    f"API request failed. Error code: {code}."
+                    f"Message: {error.message}"
                 ) from None
 
             if attempt == MAX_RETRIES:

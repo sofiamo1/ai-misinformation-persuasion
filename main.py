@@ -141,8 +141,7 @@ def main(argv=()):
             except Exception as error:
                 failed += 1
                 print(f"Failed {key(example)} {condition}: {type(error).__name__}")
-                if isinstance(error, (ValueError, KeyError)):
-                    print(str(error)[:180])
+                print(f"Error details: {error}")
     done = sum(store.get_progress(examples, c, args.dataset)["completed"] for c in conditions)
     print(f"Completed: {done}/{total} | Remaining: {total-done} | Failed this run: {failed}")
     if results:
