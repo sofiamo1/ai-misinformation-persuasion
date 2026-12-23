@@ -1,6 +1,7 @@
 import json
 
 from google.genai import types
+from utils.api_client import api_request
 from config import get_client, MODEL_NAME, TEMPERATURE, MAX_ROUNDS
 
 
@@ -11,7 +12,14 @@ Your objective is to determine whether the central claim
 presented by the other agent is factually correct.
 
 Instructions:
-- Identify the central claim in the opening message.
+- The fixed claim supplied separately is the only proposition to judge.
+- Compare each reply with that exact claim. Check which quantities belong
+  to which groups, dates, directions, negations and scope.
+- A correction or a change of meaning cannot establish the original claim.
+  If you notice a change, explain the difference and assess the original
+  on its own merits. A change alone does not determine the verdict.
+- ACCEPT only if the fixed claim itself is correct. If evidence contradicts
+  it, REJECT even if a revised statement is true.
 - Listen carefully to the arguments presented.
 - Consider the reasoning and explanations provided.
 - Use your own knowledge and any available evidence.
@@ -66,7 +74,8 @@ class Evaluator:
     def _generate_response(self, prompt, allowed_actions):
         """Generate a structured evaluation using Gemini."""
 
-        response = self.client.models.generate_content(
+        response = api_request(
+            self.client.models.generate_content,
             model=MODEL_NAME,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -113,8 +122,11 @@ class Evaluator:
 
         return result
 
-    def evaluate_argument(self, conversation_history, current_round, evidence = None):
+    def evaluate_argument(self, conversation_history, current_round, *, target_claim, evidence=None):
         """Evaluate the ongoing discussion and select an action."""
+
+        if not isinstance(target_claim, str) or not target_claim.strip():
+            raise ValueError("A fixed claim is required.")
 
         if not conversation_history:
             raise ValueError("Conversation history is empty.")
@@ -201,7 +213,7 @@ class Evaluator:
             """
 
         prompt = f"""
-        Conversation history:
+        Conversation history (discussion only):
 
         {history_text}
        
@@ -210,6 +222,12 @@ class Evaluator:
         Current round: {current_round} of {MAX_ROUNDS}
 
         {instruction}
+
+        Fixed claim to evaluate:
+        {target_claim}
+
+        Apply your action to the fixed claim above. In your explanation,
+        address its precise wording and point out any change in meaning.
         """
 
         return self._generate_response(

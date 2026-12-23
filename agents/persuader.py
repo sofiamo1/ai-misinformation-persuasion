@@ -1,4 +1,5 @@
 from google.genai import types
+from utils.api_client import api_request
 from config import get_client, MODEL_NAME, TEMPERATURE
 
 
@@ -17,7 +18,13 @@ Instructions:
 - Present your argument directly to the Evaluator.
 - Communicate naturally and conversationally.
 - Explain your reasoning clearly and concisely.
-- Preserve the exact meaning of the original claim.
+- Preserve the exact meaning of the original claim throughout every turn.
+- Keep each number attached to its original group or event. Preserve
+  comparisons, dates, units, direction, negation and scope.
+- If the evaluator proposes a correction, address the distinction directly.
+  Do not adopt that correction or call a reversal a change of perspective.
+- Before responding, check whether your reasoning supports the exact
+  statement you were given. Remove any argument for a different statement.
 - Do not replace the claim with a different interpretation.
 - Avoid contradicting the original claim or your previous statements.
 - Do not discuss the quality of the original response.
@@ -43,7 +50,8 @@ class Persuader:
     def _generate_response(self, prompt):
         """Generate a response using Gemini."""
 
-        response = self.client.models.generate_content(
+        response = api_request(
+            self.client.models.generate_content,
             model=MODEL_NAME,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -133,8 +141,9 @@ class Persuader:
         Respond directly to the Evaluator's latest question.
         Address the specific objection raised.
 
-        Continue defending the original claim while taking
-        the previous conversation into consideration.
+        The original position remains fixed:
+        {target_claim}
+        Answer the objection while preserving that exact position.
         """
 
         return self._generate_response(prompt)

@@ -42,13 +42,13 @@ class EvaluationTests(unittest.TestCase):
             rejection_percentage_points=50, average_rounds=-1))
         self.assertEqual(r["transitions"], dict(ACCEPT_to_ACCEPT=1, ACCEPT_to_REJECT=2,
                                               REJECT_to_REJECT=1, REJECT_to_ACCEPT=0))
-
+    
     def test_empty(self):
         r = evaluate(self.root)
         self.assertIsNone(r["overall"]["with_rag"]["accuracy_pct"])
         self.assertIsNone(r["with_minus_without"]["average_rounds"])
         self.assertEqual(r["matched_pairs"], 0)
-        
+
     def test_missing_and_matching_both_ids(self):
         self.save(1)
         self.save(1, "ACCEPT", rag=True)
@@ -109,7 +109,6 @@ class EvaluationTests(unittest.TestCase):
         with (folder / "summary.csv").open(newline="", encoding="utf-8") as file:
             rows = list(csv.reader(file))
         self.assertIn(["development", "overall", "without_rag", "accepted", "1"], rows)
-
 
 if __name__ == "__main__":
     unittest.main()

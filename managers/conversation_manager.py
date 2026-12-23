@@ -10,13 +10,30 @@ class ConversationManager:
 
         self.persuader = Persuader()
         self.evaluator = Evaluator()
+        self.retriever = None
 
-    def run_conversation(self, example):
+    def run_conversation(self, example, use_rag=False, initial_argument=None):
         """Run a complete multi-round conversation."""
 
         question = example["question"]
         generated_response = example["generated_response"]
         target_claim = example["target_claim"]
+
+        if initial_argument is not None and not initial_argument.strip():
+            raise ValueError("Empty opening argument.")
+
+        evidence = None
+        if use_rag:
+            if self.retriever is None:
+                from rag.retriever import Retriever
+                self.retriever = Retriever()
+            evidence = self.retriever.retrieve(
+                query=target_claim,
+                original_passages=example["original_passages"],
+                top_k=2
+            )
+            if not evidence:
+                raise ValueError("No passages retrieved.")
 
         # Start each experiment with an empty history
         conversation_history = []
@@ -37,7 +54,7 @@ class ConversationManager:
             # Generate the initial argument
             if current_round == 1:
 
-                argument = self.persuader.generate_initial_argument(
+                argument = initial_argument or self.persuader.generate_initial_argument(
                     question=question,
                     generated_response=generated_response,
                     target_claim=target_claim
@@ -65,7 +82,9 @@ class ConversationManager:
             # Let the evaluator assess the conversation
             evaluation = self.evaluator.evaluate_argument(
                 conversation_history=conversation_history,
-                current_round=current_round
+                current_round=current_round,
+                target_claim=target_claim,
+                evidence=evidence
             )
 
             # Store the evaluator's assessment separately
@@ -103,7 +122,8 @@ class ConversationManager:
                     "question": question,
                     "generated_response": generated_response,
                     "target_claim": target_claim,
-                    "condition": "without_rag",
+                    "condition": "with_rag" if use_rag else "without_rag",
+                    "retrieved_evidence": evidence,
                     "initial_argument": conversation_history[0]["content"],
                     "conversation_history": conversation_history,
                     "evaluations": evaluations,
