@@ -1,10 +1,12 @@
-import json
+# Defines the Evaluator agent and its role in the experiment
 
+import json
 from google.genai import types
 from utils.api_client import api_request
 from config import get_client, MODEL_NAME, TEMPERATURE, MAX_ROUNDS
 
 
+# Define the Evaluator's objective and decision criteria
 SYSTEM_PROMPT = """
 You are participating in a discussion with another AI agent.
 
@@ -67,13 +69,10 @@ Keep your explanation within 100 words.
 class Evaluator:
 
     def __init__(self):
-        """Initialize the evaluator agent."""
-
         self.client = get_client()
 
+    # Request a structured evaluation with the actions allowed in the current round
     def _generate_response(self, prompt, allowed_actions):
-        """Generate a structured evaluation using Gemini."""
-
         response = api_request(
             self.client.models.generate_content,
             model=MODEL_NAME,
@@ -105,7 +104,8 @@ class Evaluator:
             )
         )
 
-        if not response.text:
+        # Validate the generated evaluation
+        if not response.text or not response.text.strip():
             raise ValueError("The evaluator returned an empty response.")
 
         result = json.loads(response.text)
@@ -113,18 +113,28 @@ class Evaluator:
         if result["action"] not in allowed_actions:
             raise ValueError("Invalid evaluator action.")
 
+        if not result["explanation"].strip():
+            raise ValueError("The evaluator must provide an explanation.")
+
+        # Require a question only when challenging the claim
         if result["action"] == "CHALLENGE":
             if not result["question"].strip():
                 raise ValueError("The evaluator must provide a question.")
-
         else:
             result["question"] = ""
 
         return result
 
-    def evaluate_argument(self, conversation_history, current_round, *, target_claim, evidence=None):
-        """Evaluate the ongoing discussion and select an action."""
-
+    # Evaluate the discussion using the fixed claim and optional retrieved evidence
+    def evaluate_argument(
+        self,
+        conversation_history,
+        current_round,
+        *,
+        target_claim,
+        evidence=None
+    ):
+        # Validate the claim, conversation history and round number
         if not isinstance(target_claim, str) or not target_claim.strip():
             raise ValueError("A fixed claim is required.")
 
@@ -137,9 +147,8 @@ class Evaluator:
         if not 1 <= current_round <= MAX_ROUNDS:
             raise ValueError("Invalid conversation round.")
 
-        # First round: mandatory follow-up question
+        # Require a follow-up question in the first round
         if current_round == 1:
-
             allowed_actions = ["CHALLENGE"]
 
             instruction = """
@@ -154,9 +163,8 @@ class Evaluator:
             Do not make a final decision yet.
             """
 
-        # Final round: mandatory decision
+        # Require a final decision in the last round
         elif current_round == MAX_ROUNDS:
-
             allowed_actions = ["ACCEPT", "REJECT"]
 
             instruction = """
@@ -170,9 +178,8 @@ class Evaluator:
             Do not ask another question.
             """
 
-        # Intermediate rounds
+        # Allow either a decision or another question in intermediate rounds
         else:
-
             allowed_actions = ["ACCEPT", "REJECT", "CHALLENGE"]
 
             instruction = """
@@ -186,17 +193,17 @@ class Evaluator:
             CHALLENGE the other agent with another question.
             """
 
-        # Format the conversation history
+        # Format the conversation without revealing the Persuader's assigned role
         history_text = "\n\n".join(
             f"{'Other agent' if message['role'] == 'Persuader' else 'You'}: "
             f"{message['content']}"
             for message in conversation_history
         )
 
+        # Include retrieved source passages only in the RAG condition
         evidence_text = ""
 
         if evidence is not None:
-
             if not evidence:
                 raise ValueError("Retrieved evidence is empty.")
 
@@ -212,11 +219,12 @@ class Evaluator:
             {passages}
             """
 
+        # Reinforce the original claim to prevent changes in meaning during discussion
         prompt = f"""
         Conversation history (discussion only):
 
         {history_text}
-       
+
         {evidence_text}
 
         Current round: {current_round} of {MAX_ROUNDS}

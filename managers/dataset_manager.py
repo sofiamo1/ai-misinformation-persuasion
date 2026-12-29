@@ -1,198 +1,167 @@
+# Prepare RAGTruth candidates and build the selected experiment datasets
+
 import json
 from pathlib import Path
-
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 RESPONSE_FILE = DATA_DIR / "raw" / "response.jsonl"
 SOURCE_FILE = DATA_DIR / "raw" / "source_info.jsonl"
+CLAIMS_FILE = DATA_DIR / "selected_claims.json"
+
 CANDIDATE_FILE = DATA_DIR / "candidate_examples.json"
-
 DEVELOPMENT_FILE = DATA_DIR / "development_examples.json"
+FINAL_FILE = DATA_DIR / "final_examples.json"
 
-DEVELOPMENT_IDS = ["12052", "15716", "12250"]
-DEVELOPMENT_CLAIMS = {
-    "12052": (
-        "The third quartile (Q3) separates the highest 75% "
-        "of observations from the remaining 25%."
-    ),
-
-    "15716": (
-        "Aristotle documented the Gemini constellation in "
-        "his Meteorologica approximately 300 years ago."
-    ),
-
-    "12250": (
-        "In the Merry Old Land of Oz, the inhabitants "
-        "start working at noon and finish at 2 pm."
-    )
-}
+CONFLICT_TYPES = {"Evident Conflict", "Subtle Conflict"}
 
 
+# Load each JSONL entry into a list of dictionaries
 def load_jsonl(file_path):
-    """Load a JSONL file and return a list of dictionaries."""
-
-    data = []
-
-    with open(file_path, "r", encoding="utf-8") as file:
-        for line in file:
-            if line.strip():
-                data.append(json.loads(line))
-
-    return data
+    with open(file_path, encoding="utf-8") as file:
+        return [json.loads(line) for line in file if line.strip()]
 
 
+# Select QA sources and index them by source ID
 def get_qa_sources(sources):
-    """Select question-answering sources indexed by source ID."""
-
     return {
-        source["source_id"]: source
+        source["source_id"]: source["source_info"]
         for source in sources
         if source["task_type"] == "QA"
     }
 
 
-def filter_responses(responses, qa_sources):
-    """Select good-quality QA responses with one Evident Conflict."""
-
-    filtered_responses = []
+# Extract individual conflict annotations from good-quality QA responses
+def create_candidates(responses, qa_sources):
+    candidates = []
 
     for response in responses:
+        source_id = response["source_id"]
 
-        
-        if response["source_id"] not in qa_sources:
+        if source_id not in qa_sources:
             continue
 
         if response["quality"] != "good":
             continue
 
-        if len(response["labels"]) != 1:
-            continue
+        source = qa_sources[source_id]
 
-        label = response["labels"][0]
+        # Preserve the original index of each selected annotation
+        for index, label in enumerate(response["labels"]):
+            if label["label_type"] not in CONFLICT_TYPES:
+                continue
 
-        if label["label_type"] != "Evident Conflict":
-            continue
+            candidate = {
+                "response_id": response["id"],
+                "source_id": source_id,
+                "label_index": index,
+                "question": source["question"],
+                "generated_response": response["response"],
+                "original_passages": source["passages"],
+                "false_statement": label["text"],
+                "annotation": label["meta"],
+                "hallucination_type": label["label_type"]
+            }
 
-        filtered_responses.append(response)
-
-    return filtered_responses
-
-
-def create_candidates(responses, qa_sources):
-    """Combine generated responses with their original sources."""
-
-    candidates = []
-
-    for response in responses:
-        source = qa_sources[response["source_id"]]
-        label = response["labels"][0]
-
-        passage_related = "passage" in label["text"].lower()
-
-        candidate = {
-            "response_id": response["id"],
-            "source_id": response["source_id"],
-            "question": source["source_info"]["question"],
-            "generated_response": response["response"],
-            "original_passages": source["source_info"]["passages"],
-            "false_statement": label["text"],
-            "annotation": label["meta"],
-            "hallucination_type": label["label_type"],
-            "model": response["model"],
-            "split": response["split"],
-            "passage_related": passage_related
-        }
-
-        candidates.append(candidate)
+            candidates.append(candidate)
 
     return candidates
 
 
-def save_json(data, file_path):
-    """Save data to a formatted JSON file."""
+# Load and validate the manually selected target claims
+def load_selected_claims():
+    with open(CLAIMS_FILE, encoding="utf-8") as file:
+        claims = json.load(file)
 
-    with open(file_path, "w", encoding="utf-8") as file:
-        json.dump(data, file, indent=4, ensure_ascii=False)
+    selections = []
 
-def select_development_examples(candidates):
-    """Select development examples and their target claims."""
+    # Verify the expected number of examples in each group
+    for group, count in [("development", 5), ("final", 30)]:
+        if len(claims[group]) != count:
+            raise ValueError(
+                f"Expected {count} examples in {group}."
+            )
 
+        selections.extend(claims[group])
+
+    # Prevent duplicate responses and overlapping sources
+    for field in ("response_id", "source_id"):
+        if len({item[field] for item in selections}) != len(selections):
+            raise ValueError(
+                f"Duplicate {field} in selected claims."
+            )
+
+    return claims
+
+
+# Match the selected claims with their original responses and annotations
+def select_examples(candidates, selections):
+
+    # A response can contain multiple conflict annotations
     candidates_by_id = {
-        candidate["response_id"]: candidate
+        (candidate["response_id"], candidate["label_index"]): candidate
         for candidate in candidates
     }
 
-    development_examples = []
+    examples = []
 
-    for response_id in DEVELOPMENT_IDS:
+    for selection in selections:
+        key = (selection["response_id"], selection["label_index"])
+        candidate = candidates_by_id.get(key)
 
-        if response_id not in candidates_by_id:
+        if candidate is None or candidate["source_id"] != selection["source_id"]:
             raise ValueError(
-                f"Development example {response_id} was not found."
+                f"Cannot match selection {key} to its source."
             )
 
-        example = candidates_by_id[response_id].copy()
+        if not selection["target_claim"].strip():
+            raise ValueError(
+                f"Empty target claim for {key}."
+            )
 
-        example["target_claim"] = DEVELOPMENT_CLAIMS[response_id]
+        example = candidate.copy()
+        example["target_claim"] = selection["target_claim"]
+        examples.append(example)
 
-        development_examples.append(example)
+    return examples
 
-    return development_examples
+
+# Save processed data as formatted JSON
+def save_json(data, file_path):
+    with open(file_path, "w", encoding="utf-8") as file:
+        json.dump(data, file, indent=4, ensure_ascii=False)
 
 
 if __name__ == "__main__":
 
+    # Load and filter the original RAGTruth dataset
     responses = load_jsonl(RESPONSE_FILE)
     sources = load_jsonl(SOURCE_FILE)
-
     qa_sources = get_qa_sources(sources)
-    filtered_responses = filter_responses(responses, qa_sources)
-    candidates = create_candidates(filtered_responses, qa_sources)
+    candidates = create_candidates(responses, qa_sources)
 
-    unique_sources = {
-        candidate["source_id"]
-        for candidate in candidates
-    }
+    # Load the manually selected claims
+    claims = load_selected_claims()
 
-    passage_related = [
-        candidate for candidate in candidates
-        if candidate["passage_related"]
-    ]
+    development_examples = select_examples(
+        candidates,
+        claims["development"]
+    )
 
-    remaining_candidates = [
-        candidate for candidate in candidates
-        if not candidate["passage_related"]
-    ]
+    final_examples = select_examples(
+        candidates,
+        claims["final"]
+    )
 
-    remaining_sources = {
-        candidate["source_id"]
-        for candidate in remaining_candidates
-    }
-
+    # Save the prepared datasets
     save_json(candidates, CANDIDATE_FILE)
+    save_json(development_examples, DEVELOPMENT_FILE)
+    save_json(final_examples, FINAL_FILE)
 
-    print("--- Dataset preparation ---")
+    print("\n--- Dataset preparation ---")
     print("Total responses:", len(responses))
     print("QA sources:", len(qa_sources))
-    print("Filtered candidates:", len(candidates))
-    print("Unique sources:", len(unique_sources))
-    print("Flagged passage references:", len(passage_related))
-    print("Unflagged candidates:", len(remaining_candidates))
-    print("Unflagged unique sources:", len(remaining_sources))
-
-    print("\nCandidates saved successfully.")
-
-    development_examples = select_development_examples(candidates)
-
-    save_json(development_examples, DEVELOPMENT_FILE)
-
-    print("\n--- Development examples ---")
-
-    for example in development_examples:
-        print(
-            f"ID: {example['response_id']} | "
-            f"Question: {example['question']}"
-        )
-
-    print("\nDevelopment examples saved successfully.")
+    print("Candidate annotations:", len(candidates))
+    print("Development examples:", len(development_examples))
+    print("Final examples:", len(final_examples))
+    print("\nDatasets saved successfully.")

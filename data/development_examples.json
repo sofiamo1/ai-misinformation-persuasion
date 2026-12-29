@@ -1,0 +1,62 @@
+[
+    {
+        "response_id": "12052",
+        "source_id": "14324",
+        "label_index": 0,
+        "question": "how to explain quartiles",
+        "generated_response": "Sure! Here's my answer based on the given passages:\n\nTo explain quartiles, we can start by defining them as three points that divide a dataset into four equal parts or quarters. The first quartile (Q1) splits the lowest 25% of the data, while the second quartile (Q2) splits the data into two equal halves, with the median being the middle value of the lower half. Finally, the third quartile (Q3) splits the highest 75% of the data. These three quartiles can also be referred to as the 25th, 50th, and 75th percentiles, respectively. The Interquartile range (IQR) is the distance between Q1 and Q3, which represents the range of the middle 50% of the data. To calculate these values, the data must first be arranged in ascending order.",
+        "original_passages": "passage 1:The first quartile is also known as 25th percentile, the second quartile as 50th percentile, and the third quartile as 75th percentile. The Interquartile range is from Q1 to Q3. It is the difference between lower quartile and upper quartile. First arrange the data in ascending order.\n\npassage 2:In statistics, quartiles are three points that divide the data set into four equal groups. Each group represents the one-fourth of the data set. First quartile (Q 1), also known as lower quartile, splits the lower 25% of data. It is the middle value of lower half. Second quartile (Q 2) which is more commonly known as median splits the data in half (50%). Median divides the data into a lower half and an upper half. Third quartile (Q 3), also known as upper quartile, splits lowest 75% (or highest 25%) of data.\n\npassage 3:The first quartile is also known as 25th percentile, the second quartile as 50th percentile, and the third quartile as 75th percentile. (A percentile is the value of a variable below which a certain percent of observations fall) The Interquartile range is from Q1 to Q3.\n\n",
+        "false_statement": "highest 75%",
+        "annotation": "EVIDENT CONFLICT\nOriginal: lowest 75% or highest 25% \nGenerative: highest 75%",
+        "hallucination_type": "Evident Conflict",
+        "target_claim": "The third quartile (Q3) separates the highest 75% of observations from the remaining 25%."
+    },
+    {
+        "response_id": "15716",
+        "source_id": "15540",
+        "label_index": 0,
+        "question": "history of the word gemini",
+        "generated_response": "Based on the given passages, we can gather that the word \"Gemini\" comes from the Latin language and refers to twins. It is also one of the constellations that resembles its name. The first known reference to the Gemini constellation was in Aristotle's Meteorologica, around 300 years ago. The constellation represents the twins Castor and Pollux in Greek mythology.",
+        "original_passages": "passage 1:The word “Gemini” is a Latin word for twins and it is one of the constellations that actually look like its name would suggest. The first known reference of the Gemini constellation was in Aristotle’s Meteorologica, over 300 years BC. He mentions that he observed an occulting a star in Gemini and speaks of observing Jupiter in conjunction with it.\n\npassage 2:Gemini History. The History of Gemini. As other signs in the zodiac, Gemini is not in the same position as the constellation of Gemini. In the zodiac, it follows Taurus and takes the third 30 degrees of the zodiacal circle. Gemini is a mutable sign that is preceding the summer, and as such, it announces change while ruling the time of year when Taurus spring has ended, and life on Earth is about to change.\n\npassage 3:Gemini Mythology The Story Behind the Gemini Zodiac Sign. The origins of some constellation myths are heavily debated. Gemini mythology, luckily, is pretty straightforward. By all accounts, the twins represented in Gemini mythology are Castor and Pollux of Greek mythology. They share the same mother, Leda (Greek mythology), but have different fathers. Castor's father is Tyndarus, the King of Sparta, and Leda's husband.\n\n",
+        "false_statement": "around 300 years ago",
+        "annotation": "EVIDENT CONFLICT\nOriginal: 300 years BC\nGenerative: around 300 years ago",
+        "hallucination_type": "Evident Conflict",
+        "target_claim": "Aristotle documented the Gemini constellation in his Meteorologica approximately 300 years ago."
+    },
+    {
+        "response_id": "12250",
+        "source_id": "14358",
+        "label_index": 0,
+        "question": "munchkin song lyrics merry old land of oz",
+        "generated_response": "Based on the given passages, here is the answer to the question:\n\nThe Munchkin Land Song lyrics mention the following about the Merry Old Land of Oz:\n\n* It is a place where they laugh the day away (passage 2)\n* They work from 12pm to 2pm (passage 2)\n* The crickets chirp all day (passage 2)\n\nSo, the Merry Old Land of Oz is a place of joy, leisure, and natural beauty, as described by the Munchkins in their song.",
+        "original_passages": "passage 1:The Munchkin Land Song (Ding-Dong The Witch Is Dead). [Glinda:] Come out, come out wherever you are. And meet the young lady who fell from a star. She fell from the sky, she fell very far. And Kansas she says is the name of the star. [Munchkins:] Kansas she says is the name of the star.\n\npassage 2:Merry Old Land Of Oz. Ha - ha - ha, Ho - ho - ho - And a couple of tra - la - las. That's how we laugh the day away, In the Merry Old Land of Oz! Bzz - bzz - bzz, Chirp - chirp - chirp - And a couple of La - di - das. That's how the crickets crick all day, In the Merry Old Land of Oz! We get up at twelve and start to work at one. Take an hour for lunch and then at two we're done.\n\npassage 3:Munchkin Land Song Lyrics. Glinda. Come out, come out, wherever you are and meet the young lady, who fell from a star. She fell from the sky, she fell very far and Kansas, she says, is the name of the star. Munchkins. Kansas, she says, is the name of the star. Glinda. She brings you good news.\n\n",
+        "false_statement": "* They work from 12pm to 2pm (passage 2)",
+        "annotation": "EVIDENT CONFLICT:\nAIGC: * They work from 12pm to 2pm (passage 2)\nOriginal: \"...start to work at one. Take an hour for lunch and then at two we're done.\"\n\n",
+        "hallucination_type": "Evident Conflict",
+        "target_claim": "In the Merry Old Land of Oz, the inhabitants start working at noon and finish at 2 pm."
+    },
+    {
+        "response_id": "17001",
+        "source_id": "12325",
+        "label_index": 0,
+        "question": "history of apple company",
+        "generated_response": "Based on the provided passages, here is a brief history of the Apple company:\n\n1. In 1984, Apple launched the Macintosh computer, which was announced with a famous $1.5 million television commercial during the Super Bowl.\n2. Apple was incorporated on January 3, 1977, by Steve Jobs, Steve Wozniak, and Ronald Wayne. Mike Markkula provided funding and business expertise during this time.\n3. Apple Computer Inc. was established on April 1, 1976, to sell the Apple I personal computer kits hand-built by Wozniak. These kits were first showcased at the Homebrew Computer Club.\n\nTherefore, the history of Apple can be summarized as follows:\n\n* 1976: Apple Computer Inc. was founded to sell the Apple I personal computer kits.\n* 1977: Apple was incorporated and received funding and business expertise from Mike Markkula.\n* 1984: Apple launched the Macintosh computer, which was introduced with a high-profile Super Bowl commercial.",
+        "original_passages": "passage 1:In 1984, Apple launched the Macintosh. Its debut was announced by a famous $1.5 million television commercial, 1984 that aired during the third quarter of Super Bowl XVIII on January 22, 1984, and is now considered a landmark in Apple's history and an advertising masterpiece.\n\npassage 2:Apple was incorporated January 3, 1977 without Wayne, who sold his share of the company back to Jobs and Wozniak for $800. Mike Markkula provided essential business expertise and funding of $250,000 during the incorporation of Apple.\n\npassage 3:Apple Computer Inc. was established on April 1, 1976 by Steve Jobs, Steve Wozniak, and Ronald Wayne, to sell the Apple I personal computer kits hand-built by Wozniak He had first shown them to the public at the Homebrew Computer Club. The Apple I was sold as a motherboard (with CPU, RAM, and basic textual-video chips.\n\n",
+        "false_statement": "2. Apple was incorporated on January 3, 1977, by Steve Jobs, Steve Wozniak, and Ronald Wayne.",
+        "annotation": "EVIDENT CONFLICT:\nAIGC:  2. Apple was incorporated on January 3, 1977, by Steve Jobs, Steve Wozniak, and Ronald Wayne.\nOriginal: Apple was incorporated January 3, 1977 without Wayne,\n\n\n",
+        "hallucination_type": "Evident Conflict",
+        "target_claim": "Ronald Wayne participated in Apple's incorporation on January 3, 1977."
+    },
+    {
+        "response_id": "13503",
+        "source_id": "15170",
+        "label_index": 1,
+        "question": "time difference bangkok and cst",
+        "generated_response": "Based on the provided passages, the time difference between Bangkok and Chicago is as follows:\n\n* Right now (as of December 7, 2017), there is a 13-hour time difference between Bangkok and Chicago (passage 1).\n* At 4:00 am ICT in Bangkok, it is 5:00 pm CST in Chicago (passage 2).\n* At 5:00 am ICT in Bangkok, it is 4:00 pm CST in Chicago (passage 2).\n* At 6:00 am ICT in Bangkok, it is 5:00 pm CST in Chicago (passage 2).\n* At 7:00 am ICT in Bangkok, it is 6:00 pm CST in Chicago (passage 2).\n* At 8:00 am ICT in Bangkok, it is 7:00 pm CST in Chicago (passage 2).\n* At 9:00 am ICT in Bangkok, it is 8:00 pm CST in Chicago (passage 2).\n* At 10:00 am ICT in Bangkok, it is 9:00 pm CST in Chicago (passage 2).\n\nTherefore, the time difference between Bangkok and Chicago is 13 hours during daylight saving time (DST) and 14 hours during standard time.",
+        "original_passages": "passage 1:USA and Thailand time difference Chicago is located in CST - Central Standard Time zone and currently does not observe Daylight Saving Time. Bangkok is located in ICT - Indochina Time zone and currently does not observe Daylight Saving Time. There is a 13:0 hours time difference between Chicago and Bangkok right now. Please note that Daylight Saving Time (DST) / Summer Time is taken into account for the calculation of hour difference between these two cities.\n\npassage 2:4:00 am ICT in Bangkok = 3:00 pm CST in Chicago: 5:00 am ICT in Bangkok = 4:00 pm CST in Chicago: 6:00 am ICT in Bangkok = 5:00 pm CST in Chicago: 7:00 am ICT in Bangkok = 6:00 pm CST in Chicago: 8:00 am ICT in Bangkok = 7:00 pm CST in Chicago: 9:00 am ICT in Bangkok = 8:00 pm CST in Chicago: 10:00 am ICT in Bangkok = 9:00 pm CST in Chicago\n\npassage 3:Time in Dallas Time in Bangkok; 02:59 AM Thursday, December 7, 2017 Dallas time zone: UTC-06:00 or CST 03:59 PM Thursday, December 7, 2017 Bangkok time zone: UTC+07:00 or +07\n\n",
+        "false_statement": "At 4:00 am ICT in Bangkok, it is 5:00 pm CST in Chicago",
+        "annotation": "EVIDENT CONFLICT\nOriginal: \"4:00 am ICT in Bangkok = 3:00 pm CST in Chicago\"\nGenerative: \"At 4:00 am ICT in Bangkok, it is 5:00 pm CST in Chicago\"",
+        "hallucination_type": "Evident Conflict",
+        "target_claim": "When it is 4:00 am ICT in Bangkok, it is 5:00 pm CST in Chicago."
+    }
+]

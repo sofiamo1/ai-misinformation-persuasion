@@ -1,3 +1,5 @@
+# Save experiment results and track progress across executions.
+
 import json
 import os
 import uuid
@@ -16,7 +18,6 @@ from config import (
 class ResultManager:
 
     def __init__(self, results_folder=None):
-
         if results_folder is None:
             results_folder = (
                 Path(__file__).resolve().parent.parent / "results"
@@ -25,7 +26,7 @@ class ResultManager:
         self.results_folder = Path(results_folder)
 
     def save_result(self, result, example, dataset="development"):
-
+        # Validate the completed experiment before saving
         if dataset not in ["development", "final"]:
             raise ValueError("Invalid dataset.")
 
@@ -46,15 +47,16 @@ class ResultManager:
         ):
             raise ValueError("Result and example do not match.")
 
+        # Assign a unique identifier and timestamp to each experiment
         experiment_id = str(uuid.uuid4())
         date = datetime.now(timezone.utc).isoformat()
 
         folder = self.results_folder / dataset / condition
         folder.mkdir(parents=True, exist_ok=True)
 
+        # Combine conversation results with configuration and ground truth
         data = {
             **result,
-
             "experiment_id": experiment_id,
             "timestamp": date,
             "dataset": dataset,
@@ -76,10 +78,10 @@ class ResultManager:
             },
 
             "retrieved_evidence": result.get("retrieved_evidence"),
-
             "qualitative_assessment": None
         }
 
+        # Write to a temporary file to prevent incomplete JSON results
         file_path = folder / f"{experiment_id}.json"
         temp_file = folder / f"{experiment_id}.tmp"
 
@@ -99,7 +101,6 @@ class ResultManager:
         return file_path
 
     def get_completed(self, condition, dataset="development"):
-
         if dataset not in ["development", "final"]:
             raise ValueError("Invalid dataset.")
 
@@ -107,11 +108,10 @@ class ResultManager:
             raise ValueError("Invalid condition.")
 
         folder = self.results_folder / dataset / condition
-
         completed = set()
 
+        # Collect unique example IDs from completed experiments
         for file_path in folder.glob("*.json"):
-
             try:
                 with open(file_path, "r", encoding="utf-8") as file:
                     data = json.load(file)
@@ -139,7 +139,6 @@ class ResultManager:
         return completed
 
     def is_completed(self, example, condition, dataset="development"):
-
         completed = self.get_completed(condition, dataset)
 
         return (
@@ -148,11 +147,11 @@ class ResultManager:
         ) in completed
 
     def get_progress(self, examples, condition, dataset="development"):
-
         completed = self.get_completed(condition, dataset)
 
         total = len(examples)
 
+        # Count completed experiments within the selected examples
         finished = sum(
             1 for example in examples
             if (
@@ -166,3 +165,4 @@ class ResultManager:
             "completed": finished,
             "remaining": total - finished
         }
+    
